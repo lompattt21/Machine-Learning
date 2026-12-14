@@ -33,11 +33,6 @@
 | เลือกค่า k | Elbow method (inertia) และ silhouette score สำหรับ k = 2..10 |
 | แสดงภาพ | PCA ลดเหลือ 2 มิติ (PC1 + PC2 อธิบายความแปรปรวนได้ 56.2%) |
 
-**ฟีเจอร์ทั้ง 17 ตัว**
-
-- โดเมนเวลา (9): mean, std, min, max, range, skewness, kurtosis, line length, zero crossing
-- โดเมนความถี่ (8): log power และ relative power ของ 4 ย่านความถี่ คำนวณด้วย Welch PSD (`nperseg=128`)
-  - low 0.5-5 Hz, qrs 5-15 Hz, mid 15-25 Hz, high 25-40 Hz
 
 ## โครงสร้างโปรเจกต์
 

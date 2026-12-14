@@ -93,7 +93,7 @@ python k_cluster_run.py
 
 ## แผนผังขั้นตอน
 
-_ใส่รูป flowchart ตรงนี้ เช่น_ `![flowchart](figures/flowchart.png)`
+ลำดับด้านล่างแสดงการประมวลผลตั้งแต่โหลดข้อมูลจนถึงการวิเคราะห์ผล
 
 ```text
 Kaggle CSV -> load_data (สุ่มคลาสละ 500) -> preprocess (low-pass 40 Hz, 17 ฟีเจอร์)
@@ -102,6 +102,21 @@ Kaggle CSV -> load_data (สุ่มคลาสละ 500) -> preprocess (low-
 ```
 
 ## ผลการทดลอง
+
+### ภาพประกอบ
+
+<div align="center">
+  <img src="figures/1_raw_signal.png" alt="ตัวอย่างสัญญาณ ECG ของ 5 คลาส" width="49%">
+  <img src="figures/4_cluster_pca_k5.png" alt="เปรียบเทียบคลาสจริงกับผล K-Means k เท่ากับ 5 บน PCA" width="49%">
+  <br>
+  <sub>ตัวอย่างสัญญาณ ECG ของคลาส N, S, V, F และ Q · ผลจัดกลุ่ม k = 5 เทียบกับคลาสจริง</sub>
+</div>
+
+<div align="center">
+  <img src="figures/12_crosstab_tuned.png" alt="ตารางไขว้คลาสจริงกับคลัสเตอร์ของโมเดลที่จูนแล้ว" width="65%">
+  <br>
+  <sub>ผลของโมเดลที่จูนแล้ว (k = 5) เทียบคลาสจริง</sub>
+</div>
 
 **Elbow / silhouette (k = 2..10):** ค่า silhouette ต่ำตลอด (0.23-0.29) และไม่มีจุดหักศอกที่ชัดเจน
 silhouette สูงสุดที่ k = 10 ดังนั้นเกณฑ์เหล่านี้ไม่ได้ชี้ไปที่ k = 5 อย่างชัดเจน

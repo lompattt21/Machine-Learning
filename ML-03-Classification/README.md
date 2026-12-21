@@ -252,6 +252,34 @@ min_samples_leaf = 20
 
 กราฟเปรียบเทียบ Accuracy, Precision, Recall และ F1-score ของโมเดล Baseline และ Tuned
 
+**กราฟเพิ่มเติมจากผลการทดลอง**
+
+**1. การกระจายของ Features แยกตามระดับการใช้พลังงาน**
+
+![Feature Boxplots by Class](result_plot/07_feature_boxplots_by_class.webp)
+
+กราฟ Boxplot เปรียบเทียบการกระจายของ Global_reactive_power, Voltage, Sub_metering_1, Sub_metering_2, Sub_metering_3 และ Hour ระหว่างกลุ่ม Low, Medium และ High โดยแสดงค่ามัธยฐาน ช่วงการกระจาย และ Outliers ของแต่ละกลุ่ม
+
+**2. จำนวนข้อมูลในแต่ละ Class**
+
+![Class Distribution](result_plot/08_class_distribution_hourly.webp)
+
+กราฟแสดงจำนวนข้อมูลรายชั่วโมงในแต่ละกลุ่ม ได้แก่ Low จำนวน 11,390 แถว, Medium จำนวน 11,389 แถว และ High จำนวน 11,389 แถว ซึ่งมีจำนวนใกล้เคียงกัน
+
+**3. Confusion Matrix ของโมเดล Baseline**
+
+![Baseline Confusion Matrix](result_plot/09_confusion_matrix_baseline.webp)
+
+Confusion Matrix แสดงผลการจำแนกของโมเดลพื้นฐานบนชุดทดสอบ โดยแถวคือค่าจริง (True label) และคอลัมน์คือค่าที่โมเดลทำนาย (Predicted label) ค่าบนแนวทแยงคือจำนวนตัวอย่างที่จำแนกได้ถูกต้อง
+
+**4. โครงสร้างของ Tuned Decision Tree**
+
+![Tuned Decision Tree](result_plot/10_tuned_decision_tree_top3.webp)
+
+ภาพแสดงโครงสร้าง 3 ระดับแรกของ Decision Tree หลังปรับแต่งพารามิเตอร์ โดยใช้เงื่อนไขจาก Sub_metering_3, Hour, Sub_metering_2, Sub_metering_1, Voltage และ Global_reactive_power ในการแบ่งกลุ่ม
+
+---
+
 ### 8. เทคโนโลยีและเครื่องมือที่ใช้
 
 - Python: ภาษาหลักในการพัฒนา

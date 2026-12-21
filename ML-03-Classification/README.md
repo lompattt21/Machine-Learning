@@ -232,53 +232,25 @@ min_samples_leaf = 20
 
 ### 7. ภาพประกอบผลการทดลอง
 
-**Confusion Matrix และ Feature Importance**
+**1. การกระจายจำนวนข้อมูลในกลุ่ม Low, Medium และ High**
 
-![Confusion Matrix](result_plot/06_confusion_matrix_tuned.png)
+![จำนวนข้อมูลในแต่ละระดับการใช้พลังงาน](result_plot/02_class_distribution.png)
 
-ภาพแสดงผลการจำแนกข้อมูลของโมเดลที่ผ่านการปรับแต่ง โดยใช้ Confusion Matrix เพื่อดูจำนวนข้อมูลที่จำแนกถูกต้องและผิดพลาดในแต่ละกลุ่ม
+**2. เปรียบเทียบการกระจายของ Features ระหว่างกลุ่ม Low, Medium และ High**
 
-![Feature Importance](result_plot/05_best_feature_importance.png)
+![การกระจายของคุณลักษณะแยกตามระดับการใช้พลังงาน](result_plot/02_boxplot_by_class.png)
 
-กราฟ Feature Importance แสดงความสำคัญของคุณลักษณะแต่ละตัว โดย Sub_metering_3 เป็นคุณลักษณะที่มีความสำคัญสูงที่สุด รองลงมาคือ Hour
+**3. Feature Importance ของโมเดล Tuned**
 
-**การวิเคราะห์ความลึกของต้นไม้และเปรียบเทียบโมเดล**
+![ความสำคัญของคุณลักษณะในโมเดลที่ปรับแต่งแล้ว](result_plot/05_best_feature_importance.png)
 
-![Depth Curve](result_plot/05_depth_curve.png)
+**4. ผลการจำแนกแต่ละคลาสของโมเดล Tuned บนชุดทดสอบ**
 
-กราฟแสดงการเปลี่ยนแปลงของ Accuracy เมื่อปรับค่า max_depth โดยช่วยให้เห็นความแตกต่างระหว่างผลการฝึกและผลการตรวจสอบ
+![Confusion Matrix ของโมเดล Decision Tree ที่ปรับแต่งแล้ว](result_plot/06_confusion_matrix_tuned.png)
 
-![Model Comparison](result_plot/06_compare_models.png)
+**5. เปรียบเทียบ Accuracy, Precision, Recall และ F1-score**
 
-กราฟเปรียบเทียบ Accuracy, Precision, Recall และ F1-score ของโมเดล Baseline และ Tuned
-
-**กราฟเพิ่มเติมจากผลการทดลอง**
-
-**1. การกระจายของ Features แยกตามระดับการใช้พลังงาน**
-
-![Feature Boxplots by Class](result_plot/07_feature_boxplots_by_class.webp)
-
-กราฟ Boxplot เปรียบเทียบการกระจายของ Global_reactive_power, Voltage, Sub_metering_1, Sub_metering_2, Sub_metering_3 และ Hour ระหว่างกลุ่ม Low, Medium และ High โดยแสดงค่ามัธยฐาน ช่วงการกระจาย และ Outliers ของแต่ละกลุ่ม
-
-**2. จำนวนข้อมูลในแต่ละ Class**
-
-![Class Distribution](result_plot/08_class_distribution_hourly.webp)
-
-กราฟแสดงจำนวนข้อมูลรายชั่วโมงในแต่ละกลุ่ม ได้แก่ Low จำนวน 11,390 แถว, Medium จำนวน 11,389 แถว และ High จำนวน 11,389 แถว ซึ่งมีจำนวนใกล้เคียงกัน
-
-**3. Confusion Matrix ของโมเดล Baseline**
-
-![Baseline Confusion Matrix](result_plot/09_confusion_matrix_baseline.webp)
-
-Confusion Matrix แสดงผลการจำแนกของโมเดลพื้นฐานบนชุดทดสอบ โดยแถวคือค่าจริง (True label) และคอลัมน์คือค่าที่โมเดลทำนาย (Predicted label) ค่าบนแนวทแยงคือจำนวนตัวอย่างที่จำแนกได้ถูกต้อง
-
-**4. โครงสร้างของ Tuned Decision Tree**
-
-![Tuned Decision Tree](result_plot/10_tuned_decision_tree_top3.webp)
-
-ภาพแสดงโครงสร้าง 3 ระดับแรกของ Decision Tree หลังปรับแต่งพารามิเตอร์ โดยใช้เงื่อนไขจาก Sub_metering_3, Hour, Sub_metering_2, Sub_metering_1, Voltage และ Global_reactive_power ในการแบ่งกลุ่ม
-
----
+![เปรียบเทียบคะแนนของโมเดล Baseline และ Tuned](result_plot/06_compare_models.png)
 
 ### 8. เทคโนโลยีและเครื่องมือที่ใช้
 

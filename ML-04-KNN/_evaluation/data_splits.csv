@@ -1,0 +1,7 @@
+source,split,rows
+mitbih,test,21892
+mitbih,train,70043
+mitbih,validation,17511
+ptbdb,test,2911
+ptbdb,train,8730
+ptbdb,validation,2911

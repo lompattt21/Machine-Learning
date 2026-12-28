@@ -1,165 +1,77 @@
-# ML-04-KNN
+# ML-04-KNN — การจำแนกจังหวะการเต้นของหัวใจด้วย ECG
 
-ECG Heartbeat Classification is a Python project that uses K-Nearest Neighbors (KNN) to classify ECG heartbeat segments from MIT-BIH and PTB data. It compares five-class, three-group and binary MIT-BIH tasks with a separate binary PTB task. The workflow prepares the data, tunes K on validation data, evaluates a majority-class baseline and exports CSV reports and plots.
+โปรเจกต์นี้ทดลองใช้ K-Nearest Neighbors (KNN) เพื่อจำแนกช่วงสัญญาณคลื่นไฟฟ้าหัวใจ โดยใช้ข้อมูล MIT-BIH และ PTB เป้าหมายคือศึกษาว่าการกำหนดกลุ่มจังหวะหัวใจและจำนวนเพื่อนบ้าน K ส่งผลต่อผลการจำแนกอย่างไร พร้อมบันทึกผลประเมินและกราฟให้ตรวจสอบได้
 
-## Dataset and Experiment Setup
+## ภาพรวมการทดลอง
 
-| Setting | Value |
-| --- | --- |
-| Dataset download | [ECG Heartbeat Categorization Dataset on Kaggle](https://www.kaggle.com/datasets/shayanfazeli/heartbeat) |
-| Input | Four headerless CSV files in `_data/`, each with 187 signal values and one label |
-| Data size | 123,998 rows retained across both datasets |
-| Data quality | No rows without labels; 7 duplicate rows retained |
-| Features | 187 numeric ECG signal values per heartbeat |
-| Missing values | No missing values in the recorded run; missing signal values are filled with training-set medians if needed |
-| MIT-BIH split | Official test file held out; 80% / 20% stratified train / validation split of the training file |
-| PTB split | Stratified 60% / 20% / 20% train / validation / test split |
-| Random seed | 42 for stratified splits |
-| Algorithm | KNeighborsClassifier, Euclidean distance, uniform voting |
-| Baseline | DummyClassifier predicting the most frequent training class |
-| Tuning | K = 3, 5, 7, 11, 15, 21; select by validation macro F1 |
-| Metrics | Accuracy, macro and weighted F1, per-class precision, recall, F1 and confusion matrices |
+ใช้ค่าจากสัญญาณ 187 จุดต่อหนึ่งตัวอย่างเป็นข้อมูลเข้า ทดสอบการจำแนก 4 รูปแบบ
 
-The MIT-BIH five-class task uses N, S, V, F and Q. The three-group task keeps N and V separate and combines S, F and Q as Other. The binary task maps N to Normal and the remaining labels to Abnormal. PTB uses its own Normal and Abnormal labels.
+- **MIT-BIH 5 คลาส** แยกเป็น N, S, V, F และ Q ตามป้ายกำกับในชุดข้อมูล
+- **MIT-BIH 3 กลุ่ม** แยก N และ V ส่วน S, F, Q รวมเป็น Other
+- **MIT-BIH 2 กลุ่ม** ให้ N เป็น Normal และคลาสที่เหลือเป็น Abnormal
+- **PTB 2 กลุ่ม** จำแนก Normal และ Abnormal จากชุดข้อมูล PTB
 
-### Data Splits
+เปรียบเทียบ KNN กับแบบจำลองพื้นฐานที่ทำนายคลาสที่พบบ่อยที่สุดในชุดฝึก และใช้ Macro F1 เลือก K เพื่อให้แต่ละคลาสมีน้ำหนักเท่ากันในการประเมิน
 
-| Dataset | Train | Validation | Test |
+### ข้อมูลที่ใช้
+
+ดาวน์โหลดไฟล์จาก [ECG Heartbeat Categorization Dataset บน Kaggle](https://www.kaggle.com/datasets/shayanfazeli/heartbeat) แล้วเก็บไว้ใน `_data/` ไฟล์ข้อมูลดิบมีขนาดใหญ่จึงไม่ได้รวมไว้ใน repository
+
+| ชุดข้อมูล | ฝึก | ตรวจสอบ | ทดสอบ |
 | --- | ---: | ---: | ---: |
 | MIT-BIH | 70,043 | 17,511 | 21,892 |
 | PTB | 8,730 | 2,911 | 2,911 |
 
-The PTB split and MIT-BIH validation split are made at the heartbeat-row level. Patient identities are not used to enforce separation, so results do not establish performance on unseen patients. The project is for educational experimentation and is not a clinical diagnostic system.
+MIT-BIH ใช้ไฟล์ทดสอบที่ให้มากับชุดข้อมูล และแบ่งไฟล์ฝึกแบบรักษาสัดส่วนคลาสเป็นชุดฝึก 80% และชุดตรวจสอบ 20% ส่วน PTB แบ่งเป็น 60% / 20% / 20% ตามลำดับ โดยใช้ random seed 42
 
-## Project Structure
+การทดลองเก็บข้อมูล 123,998 แถว ไม่มีแถวที่ขาดป้ายกำกับ และคงแถวซ้ำไว้ 7 แถว ดูรายละเอียดได้ที่ [ผลตรวจคุณภาพข้อมูล](_evaluation/data_quality.csv)
 
-```text
-ML-04-KNN/
-|-- KNN_main.py                 ## Runs the complete workflow
-|-- _code/
-|   |-- main.py                 ## Coordinates experiment steps
-|   |-- prepare_data.py         ## Reads, checks and splits ECG data
-|   |-- train_knn.py            ## Tunes K and evaluates each task
-|   `-- plot_results.py         ## Generates figures and workflow diagram
-|-- _data/                      ## Local raw CSV files, downloaded separately
-|-- _evaluation/                ## Metrics, mappings and data checks
-|-- _plot_result/               ## Generated PNG figures
-|-- _result/                    ## Beat splits and test predictions
-|-- requirements.txt           ## Python packages
-`-- README.md
-```
+## ขั้นตอนการทำงาน
 
-Run `KNN_main.py` to execute the complete workflow. The modules in `_code/` are called by the entry point. The project exports reports and predictions; it does not save trained model files.
+1. อ่าน CSV แบบไม่มีหัวตาราง แยกสัญญาณ 187 จุดและป้ายกำกับ
+2. ตรวจค่าที่หายไปและแบ่งข้อมูลตามชุดฝึก ชุดตรวจสอบ และชุดทดสอบ
+3. เติมค่าสัญญาณที่ขาดด้วยมัธยฐานและปรับมาตราส่วนด้วย StandardScaler โดยเรียนรู้ค่าจากชุดฝึกเท่านั้น
+4. ทดลอง K = 3, 5, 7, 11, 15, 21 ด้วยระยะทาง Euclidean และการโหวตแบบให้น้ำหนักเท่ากัน
+5. เลือก K จาก Macro F1 ของชุดตรวจสอบ แล้วประเมินบนชุดทดสอบร่วมกับแบบจำลองพื้นฐาน
+6. บันทึกคะแนน การทำนาย เมทริกซ์ความสับสน และกราฟ
 
-<table>
-  <tr>
-    <td align="center"><img src="_plot_result/workflow.png" alt="ECG KNN workflow" width="420"></td>
-    <td align="center"><img src="_plot_result/ecg_waveforms.png" alt="Mean MIT-BIH training waveforms by class"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Workflow</b></td>
-    <td align="center"><b>Mean training waveform by MIT-BIH class</b></td>
-  </tr>
-</table>
+![แผนผังการทดลอง](_plot_result/workflow.png)
 
-## Classification Performance
+## ผลการทดลอง
 
-The following scores come from [experiment_summary.csv](_evaluation/experiment_summary.csv). Each selected model is evaluated on its corresponding test set. Scores range from 0 to 1.
+คะแนนจาก [experiment_summary.csv](_evaluation/experiment_summary.csv) เป็นผลบนชุดทดสอบ โดยทุกการทดลองเลือก K = 3
 
-| KNN experiment | Selected K | Accuracy | Macro F1 | Weighted F1 | Baseline accuracy | Baseline macro F1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| MIT-BIH, five classes | 3 | 0.9737 | 0.8640 | 0.9727 | 0.8276 | 0.1811 |
-| MIT-BIH, three groups | 3 | 0.9741 | 0.9367 | 0.9736 | 0.8276 | 0.3019 |
-| MIT-BIH, binary | 3 | 0.9776 | 0.9596 | 0.9773 | 0.8276 | 0.4528 |
-| PTB, binary | 3 | 0.9172 | 0.8986 | 0.9179 | 0.7221 | 0.4193 |
-
-All four selected models exceed their respective majority baselines on test macro F1. The tasks use different label definitions and, for PTB, a different dataset, so their scores should be interpreted separately.
-
-### MIT-BIH Five-Class Results
-
-| Class | Precision | Recall | F1 | Test support |
+| การทดลอง | Accuracy | Macro F1 | Weighted F1 | Macro F1 พื้นฐาน |
 | --- | ---: | ---: | ---: | ---: |
-| N | 0.9789 | 0.9940 | 0.9864 | 18,118 |
-| S | 0.8894 | 0.6511 | 0.7518 | 556 |
-| V | 0.9328 | 0.8916 | 0.9117 | 1,448 |
-| F | 0.7279 | 0.6605 | 0.6926 | 162 |
-| Q | 0.9942 | 0.9614 | 0.9776 | 1,608 |
+| MIT-BIH 5 คลาส | 97.37% | 0.8640 | 0.9727 | 0.1811 |
+| MIT-BIH 3 กลุ่ม | 97.41% | 0.9367 | 0.9736 | 0.3019 |
+| MIT-BIH 2 กลุ่ม | 97.76% | 0.9596 | 0.9773 | 0.4528 |
+| PTB 2 กลุ่ม | 91.72% | 0.8986 | 0.9179 | 0.4193 |
 
-The five-class model reaches 97.37% accuracy and 0.8640 macro F1. F has the lowest F1 (0.6926), and N accounts for most test examples. Macro F1 gives each class equal weight and helps reveal performance on the smaller classes.
+KNN มี Macro F1 สูงกว่าแบบจำลองพื้นฐานทุกการทดลอง สำหรับ MIT-BIH แบบ 5 คลาส แม้ Accuracy จะสูง แต่คลาส F มี F1 เท่ากับ 0.6926 และคลาส S มี F1 เท่ากับ 0.7518 จึงควรดูคะแนนรายคลาสประกอบด้วย
 
-<table>
-  <tr>
-    <td align="center"><img src="_plot_result/confusion_matrices.png" alt="Row-normalized test confusion matrices"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Test Confusion Matrices (%)</b><br/>Each non-empty actual-class row totals 100%.</td>
-  </tr>
-</table>
+![เมทริกซ์ความสับสนของชุดทดสอบ](_plot_result/confusion_matrices.png)
 
-### Fine-Tuning KNN Parameters
+กราฟแสดงสัดส่วนการทำนายของแต่ละคลาสจริงเป็นเปอร์เซ็นต์ ดูคะแนนรายคลาสได้จาก [รายงาน MIT-BIH 5 คลาส](_evaluation/mitbih_five_classes_report.csv) และ [รายงาน PTB](_evaluation/ptb_binary_report.csv)
 
-For each K, the pipeline fits a median imputer and StandardScaler on training data, then fits the KNN classifier. Validation macro F1 selects K. The selected training-only model is evaluated on the test set.
+### การเลือกค่า K
 
-| Parameter | Values used |
-| --- | --- |
-| `n_neighbors` | 3, 5, 7, 11, 15, 21 |
-| `weights` | `uniform` |
-| `metric` | `euclidean` |
-| Imputation | Training median |
-| Scaling | StandardScaler fitted on training data |
-| Selection metric | Validation macro F1 |
+K = 3 ให้ Macro F1 สูงสุดในชุดตรวจสอบทั้ง 4 รูปแบบ ค่า K ที่สูงขึ้นในช่วงที่ทดลองให้คะแนนลดลง สามารถดูคะแนนแต่ละค่าได้ใน [k_comparison.csv](_evaluation/k_comparison.csv)
 
-| K | MIT-BIH five | MIT-BIH three | MIT-BIH binary | PTB binary |
-| ---: | ---: | ---: | ---: | ---: |
-| 3 | **0.8767** | **0.9402** | **0.9601** | **0.9220** |
-| 5 | 0.8737 | 0.9355 | 0.9575 | 0.9100 |
-| 7 | 0.8657 | 0.9332 | 0.9554 | 0.8966 |
-| 11 | 0.8533 | 0.9245 | 0.9508 | 0.8830 |
-| 15 | 0.8443 | 0.9161 | 0.9442 | 0.8680 |
-| 21 | 0.8391 | 0.9100 | 0.9406 | 0.8496 |
+![คะแนนชุดตรวจสอบตามค่า K](_plot_result/k_comparison.png)
 
-The table shows validation macro F1 from [k_comparison.csv](_evaluation/k_comparison.csv). K = 3 leads all four searches. Smaller K values were not tested, so this is the best value within the tested grid.
+![เปรียบเทียบ KNN กับแบบจำลองพื้นฐาน](_plot_result/experiment_comparison.png)
 
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="_plot_result/k_comparison.png" alt="Validation macro F1 by K"></td>
-    <td align="center" width="50%"><img src="_plot_result/experiment_comparison.png" alt="Test macro F1 for KNN and baseline"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>K selection</b><br/>Validation macro F1 by number of neighbors.</td>
-    <td align="center"><b>KNN and baseline</b><br/>Test macro F1 for each task.</td>
-  </tr>
-</table>
+## วิธีใช้งาน
 
-## Tech Stack
-
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
-![pandas](https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge&logo=python&logoColor=white)
-
-## Installation on Windows
-
-### 1. Set Up
-
-From the `ML-04-KNN` folder, create a virtual environment with Python 3.10 or a compatible newer version.
+ติดตั้ง Python 3.10 หรือรุ่นใหม่ที่รองรับแพ็กเกจใน `requirements.txt` จากนั้นเปิด PowerShell ในโฟลเดอร์ `ML-04-KNN`
 
 ```powershell
-py -3.10 --version
 py -3.10 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-```
-
-### 2. Install
-
-```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 3. Dataset
-
-Download the [ECG Heartbeat Categorization Dataset](https://www.kaggle.com/datasets/shayanfazeli/heartbeat) and place the extracted CSV files in `_data/`:
+วางไฟล์ที่ดาวน์โหลดไว้ตามโครงสร้างนี้
 
 ```text
 _data/
@@ -169,29 +81,39 @@ _data/
 `-- ptbdb_abnormal.csv
 ```
 
-Raw data is kept outside the repository because of its size. The loader expects no header row and exactly 188 columns per file.
-
-### 4. Run
+รันการทดลองด้วยคำสั่ง
 
 ```powershell
 .\.venv\Scripts\python.exe KNN_main.py
 ```
 
-With an existing environment that has the dependencies installed, use `python KNN_main.py`. The entry point creates output directories and overwrites generated reports and plots on each run. KNN searches on the full dataset may take time and substantial memory.
+โปรแกรมจะสร้างโฟลเดอร์ผลลัพธ์และเขียนทับไฟล์ผลเดิมเมื่อรันซ้ำ การค้นหาเพื่อนบ้านบนข้อมูลทั้งหมดอาจใช้เวลาและหน่วยความจำมาก
 
-## Summary
+## โครงสร้างไฟล์
 
-KNN improves test macro F1 over the majority baseline in all four experiments. The MIT-BIH binary task reaches 97.76% accuracy and 0.9596 macro F1. The five-class task has 97.37% accuracy and 0.8640 macro F1, highlighting the challenge of less frequent classes. PTB binary classification reaches 91.72% accuracy and 0.8986 macro F1.
+```text
+ML-04-KNN/
+|-- KNN_main.py             # จุดเริ่มต้นการทดลอง
+|-- _code/
+|   |-- main.py             # ควบคุมลำดับการทำงาน
+|   |-- prepare_data.py     # อ่าน ตรวจสอบ และแบ่งข้อมูล
+|   |-- train_knn.py        # ฝึก เลือก K และประเมินผล
+|   `-- plot_results.py     # สร้างกราฟ
+|-- _data/                  # ข้อมูลดิบที่ดาวน์โหลดเอง
+|-- _evaluation/            # คะแนนและรายงานประเมิน
+|-- _plot_result/           # กราฟ PNG
+|-- _result/                # รายการแบ่งชุดข้อมูลและผลทำนาย
+`-- requirements.txt        # รายการแพ็กเกจ Python
+```
 
-These results describe the supplied heartbeat segments and split strategy. Patient-level evaluation, external validation and additional K values would help assess generalization.
+ใช้ Python, NumPy, pandas, scikit-learn และ Matplotlib ในการทดลอง
 
-## References
+## ข้อจำกัด
 
-- [ECG Heartbeat Categorization Dataset, Kaggle](https://www.kaggle.com/datasets/shayanfazeli/heartbeat)
-- [MIT-BIH Arrhythmia Database, PhysioNet](https://physionet.org/content/mitdb/1.0.0/)
-- [PTB Diagnostic ECG Database, PhysioNet](https://physionet.org/content/ptbdb/1.0.0/)
-- [Experiment summary](_evaluation/experiment_summary.csv), [K selection results](_evaluation/k_comparison.csv) and [five-class report](_evaluation/mitbih_five_classes_report.csv)
+การแบ่งชุดตรวจสอบ MIT-BIH และชุดข้อมูล PTB ทำในระดับแถวของจังหวะหัวใจ โดยไม่ได้บังคับแยกผู้ป่วย จึงอาจมีจังหวะจากผู้ป่วยคนเดียวกันอยู่หลายชุด ควรทดสอบแบบแยกผู้ป่วยและใช้ข้อมูลภายนอกก่อนสรุปความสามารถในการใช้งานกับผู้ป่วยรายใหม่ โครงการนี้จัดทำเพื่อการศึกษาและยังไม่ผ่านการรับรองสำหรับวินิจฉัยทางคลินิก
 
----
+## แหล่งข้อมูล
 
-Research | Teaching | Innovation
+- [ECG Heartbeat Categorization Dataset — Kaggle](https://www.kaggle.com/datasets/shayanfazeli/heartbeat)
+- [MIT-BIH Arrhythmia Database — PhysioNet](https://physionet.org/content/mitdb/1.0.0/)
+- [PTB Diagnostic ECG Database — PhysioNet](https://physionet.org/content/ptbdb/1.0.0/)
